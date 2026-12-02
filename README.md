@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# AI Mock Interview (Voice Agent)
 
-## Getting Started
+A full-stack mock-interview app. An interviewer voice agent asks questions, the candidate answers by voice, answers are transcribed and evaluated by AI, and a structured report is generated.
 
-First, run the development server:
+> Work in progress. Sections marked "Coming soon" will be filled in as features are built.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Tech stack
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Part | Choice | Why |
+|---|---|---|
+| App | Next.js (JavaScript, App Router) | Frontend and API routes in one project, simple deployment |
+| Database | Neon Postgres + Prisma 6 | Free hosted Postgres, a familiar and stable ORM |
+| Voice | Browser Web Speech API | Free, no API key needed |
+| AI evaluation | Google Gemini API | Free tier, key stays on the server |
+| Hosting | Vercel | Free and works well with Next.js |
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Integration boundary and assumptions
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+MargdarshakAI already has a question-generation flow. I explored it with a synthetic resume and job description. Each generated question has:
 
-## Learn More
+- question text
+- category (Resume, Job Description, HR, Projects, Behavioral)
+- difficulty (Easy / Medium)
+- topic
 
-To learn more about Next.js, take a look at the following resources:
+Access to this flow needs a paid plan and no public API is documented. I did not reverse-engineer private endpoints or use any credentials. Instead I built a `QuestionProvider` adapter:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `src/lib/questions/mockQuestions.js` holds a small dataset in the same shape.
+- `src/lib/questions/mockProvider.js` filters and returns questions by topic, difficulty and count.
+- `src/lib/questions/index.js` is the only place the app asks for questions. A real MargdarshakAI provider can be added there without changing the rest of the app.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The provider is chosen with the `QUESTION_PROVIDER` environment variable (default: `mock`).
 
-## Deploy on Vercel
+## Database design
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Three tables:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **InterviewSession**: the setup (topics, difficulty, question count), status, current question position, and the final report fields.
+- **SessionQuestion**: the questions copied into a session, with a fixed order. Copying means old reports stay correct even if the question source changes.
+- **Answer**: one per question (one-to-one), holding the transcript and evaluation scores.
+
+Key decisions:
+- `status` and `currentIndex` let a session continue after a refresh.
+- A unique rule on `(sessionId, orderIndex)` keeps question order fixed.
+- Answer is one-to-one with a question, so a double submit cannot save two answers.
+- Scores are optional and `isReliable` can be false, so the report can say "could not be evaluated" instead of inventing a score.
+
+## Setup
+
+1. Clone the repo and install packages:
+   ```
+   npm install
+   ```
+2. Copy `.env.example` to `.env` and fill in the values (see below).
+3. Create the database tables:
+   ```
+   npx prisma migrate dev
+   ```
+4. Start the app:
+   ```
+   npm run dev
+   ```
+
+## Environment variables
+
+| Name | Purpose |
+|---|---|
+| `DATABASE_URL` | Neon Postgres connection string |
+| `GEMINI_API_KEY` | Gemini API key (server only) |
+| `QUESTION_PROVIDER` | `mock` (default) |
+
+Never commit a real `.env` file.
+
+## API routes
+
+Coming soon.
+
+## Known limitations
+
+Coming soon.
