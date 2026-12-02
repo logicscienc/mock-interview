@@ -13,3 +13,79 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum SessionStatus {
+  IN_PROGRESS
+  EVALUATING
+  COMPLETED
+}
+
+enum QuestionStatus {
+  PENDING
+  ANSWERED
+  SKIPPED
+}
+
+model InterviewSession {
+  id            String         @id @default(cuid())
+  topics        String[]
+  difficulty    Difficulty
+  questionCount Int
+  status        SessionStatus  @default(IN_PROGRESS)
+  currentIndex  Int            @default(0)
+
+  // Report (filled after evaluation)
+  overallScore  Float?
+  summary       String?
+  strengths     String[]
+  improvements  String[]
+
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  completedAt   DateTime?
+
+  questions     SessionQuestion[]
+}
+
+model SessionQuestion {
+  id          String           @id @default(cuid())
+  sessionId   String
+  session     InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  orderIndex  Int
+  text        String
+  category    String
+  difficulty  Difficulty
+  topic       String
+  status      QuestionStatus   @default(PENDING)
+
+  answer      Answer?
+
+  @@unique([sessionId, orderIndex])
+}
+
+model Answer {
+  id                String          @id @default(cuid())
+  sessionQuestionId String          @unique
+  sessionQuestion   SessionQuestion @relation(fields: [sessionQuestionId], references: [id], onDelete: Cascade)
+
+  transcript        String
+  submittedAt       DateTime        @default(now())
+
+  // Evaluation (filled later; empty if it could not be judged reliably)
+  isReliable        Boolean         @default(true)
+  technicalScore    Int?
+  depthScore        Int?
+  clarityScore      Int?
+  relevanceScore    Int?
+  communicationScore Int?
+  overallScore      Int?
+  feedback          String?
+}
