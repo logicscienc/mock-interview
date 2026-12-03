@@ -3,6 +3,11 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import Shell from "@/components/Shell";
+import Spinner from "@/components/Spinner";
+
+const PRIMARY_BTN =
+  "rounded-lg bg-orange-700 px-4 py-3 font-semibold text-white hover:bg-orange-800";
 
 const CRITERIA = [
   {
@@ -51,8 +56,8 @@ function requestEvaluation(id) {
 
 function scoreBand(score) {
   if (score >= 80) return { label: "Strong", style: "text-green-700" };
-  if (score >= 60) return { label: "Good", style: "text-blue-700" };
-  return { label: "Needs work", style: "text-orange-700" };
+  if (score >= 60) return { label: "Good", style: "text-amber-700" };
+  return { label: "Needs work", style: "text-red-700" };
 }
 
 export default function ReportPage() {
@@ -89,7 +94,9 @@ export default function ReportPage() {
           if (cancelled) return;
 
           if (!evaluation.ok) {
-            setError(evaluation.data.error || "Evaluation failed. Please try again.");
+            setError(
+              evaluation.data.error || "Evaluation failed. Please try again."
+            );
             return;
           }
           if (evaluation.data.status !== "COMPLETED") {
@@ -129,7 +136,10 @@ export default function ReportPage() {
   if (error) {
     return (
       <Shell>
-        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-800">
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-800"
+        >
           <p>{error}</p>
           <button onClick={retry} className="mt-2 font-medium underline">
             Try again
@@ -147,7 +157,9 @@ export default function ReportPage() {
   if (!session) {
     return (
       <Shell>
-        <p className="text-gray-500">Loading your report...</p>
+        <div className="flex justify-center py-20">
+  <Spinner label="Loading your report" size={32} />
+</div>
       </Shell>
     );
   }
@@ -155,14 +167,16 @@ export default function ReportPage() {
   if (session.status === "IN_PROGRESS") {
     return (
       <Shell>
-        <div className="rounded-lg border border-gray-200 bg-white p-6">
-          <h1 className="text-xl font-bold">This interview is not finished yet</h1>
-          <p className="mt-2 text-gray-600">
+        <div className="rounded-lg border border-stone-200 bg-white p-6">
+          <h1 className="text-xl font-bold">
+            This interview is not finished yet
+          </h1>
+          <p className="mt-2 text-stone-600">
             Finish or end the interview to see your report.
           </p>
           <Link
             href={`/interview/${id}`}
-            className="mt-4 inline-block rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white"
+            className={`${PRIMARY_BTN} mt-4 inline-block`}
           >
             Continue interview
           </Link>
@@ -175,16 +189,16 @@ export default function ReportPage() {
     if (retryNeeded) {
       return (
         <Shell>
-          <div role="alert" className="rounded-lg border border-yellow-200 bg-yellow-50 p-5 text-yellow-900">
+          <div
+            role="alert"
+            className="rounded-lg border border-amber-200 bg-amber-50 p-5 text-amber-900"
+          >
             <h1 className="text-lg font-bold">The report is not ready yet</h1>
             <p className="mt-1">
               The AI service did not respond in time. Your answers are saved,
               so nothing is lost.
             </p>
-            <button
-              onClick={retry}
-              className="mt-3 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white"
-            >
+            <button onClick={retry} className={`${PRIMARY_BTN} mt-3`}>
               Try again
             </button>
           </div>
@@ -193,9 +207,15 @@ export default function ReportPage() {
     }
     return (
       <Shell>
-        <div className="rounded-lg border border-gray-200 bg-white p-6" aria-live="polite">
-          <h1 className="text-xl font-bold">Evaluating your answers...</h1>
-          <p className="mt-2 text-gray-600">
+        <div
+          className="rounded-lg border border-stone-200 bg-white p-6"
+          aria-live="polite"
+        >
+          <div className="flex items-center gap-3">
+  <Spinner label="Evaluating" size={24} />
+  <h1 className="text-xl font-bold">Evaluating your answers...</h1>
+</div>
+          <p className="mt-2 text-stone-600">
             This can take up to a minute. Please keep this page open.
           </p>
         </div>
@@ -216,14 +236,14 @@ export default function ReportPage() {
   return (
     <Shell>
       <h1 className="text-3xl font-bold">Interview report</h1>
-      <p className="mt-1 text-sm text-gray-600">
+      <p className="mt-1 text-sm text-stone-600">
         {session.topics.join(", ")} · {session.difficulty.toLowerCase()}
         {session.completedAt &&
           ` · ${new Date(session.completedAt).toLocaleString()}`}
       </p>
 
       {/* Overall */}
-      <section className="mt-6 rounded-lg border border-gray-200 bg-white p-5">
+      <section className="mt-6 rounded-lg border border-stone-200 bg-white p-5">
         <div className="flex items-center gap-5">
           <div className="text-center">
             {hasScore ? (
@@ -231,17 +251,17 @@ export default function ReportPage() {
                 <p className={`text-5xl font-bold ${band.style}`}>
                   {Math.round(session.overallScore)}
                 </p>
-                <p className="text-sm text-gray-500">out of 100</p>
+                <p className="text-sm text-stone-500">out of 100</p>
               </>
             ) : (
-              <p className="text-lg font-semibold text-gray-500">Not scored</p>
+              <p className="text-lg font-semibold text-stone-500">Not scored</p>
             )}
           </div>
           <div>
             {hasScore && (
               <p className={`font-semibold ${band.style}`}>{band.label}</p>
             )}
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-stone-600">
               {answeredCount} answered · {skippedCount} skipped
               {unreliableCount > 0 && ` · ${unreliableCount} not scored`}
             </p>
@@ -260,9 +280,9 @@ export default function ReportPage() {
               ))}
             </ul>
           </section>
-          <section className="rounded-lg border border-orange-200 bg-orange-50 p-4">
-            <h2 className="font-semibold text-orange-900">Areas to improve</h2>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-orange-900">
+          <section className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+            <h2 className="font-semibold text-amber-900">Areas to improve</h2>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-amber-900">
               {session.improvements.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -272,9 +292,9 @@ export default function ReportPage() {
       )}
 
       {/* How scoring works */}
-      <section className="mt-4 rounded-lg border border-gray-200 bg-white p-4">
+      <section className="mt-4 rounded-lg border border-stone-200 bg-white p-4">
         <h2 className="font-semibold">How scoring works</h2>
-        <p className="mt-1 text-sm text-gray-600">
+        <p className="mt-1 text-sm text-stone-600">
           Each answer is scored from 0 to 10 on five criteria. The answer score
           is their average, shown out of 100. The overall score is the average
           of all answers that could be scored.
@@ -286,12 +306,12 @@ export default function ReportPage() {
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-sm text-gray-600">
+        <p className="mt-3 text-sm text-stone-600">
           Answers under 15 words, or that are unclear or garbled, are not
           scored, because a score would not be reliable. Answers are captured
           by speech recognition, so small transcription errors are possible.
-          This is an automated AI estimate to help you practise, not a
-          hiring decision.
+          This is an automated AI estimate to help you practise, not a hiring
+          decision.
         </p>
       </section>
 
@@ -299,14 +319,20 @@ export default function ReportPage() {
       <h2 className="mt-8 text-xl font-bold">Question by question</h2>
       <div className="mt-3 space-y-4">
         {questions.map((q) => (
-          <article key={q.id} className="rounded-lg border border-gray-200 bg-white p-5">
+          <article
+            key={q.id}
+            className="rounded-lg border border-stone-200 bg-white p-5"
+          >
             <div className="flex items-start justify-between gap-3">
-              <p className="text-xs uppercase tracking-wide text-gray-500">
-                Question {q.orderIndex + 1} · {q.topic} · {q.difficulty.toLowerCase()}
+              <p className="text-xs uppercase tracking-wide text-stone-500">
+                Question {q.orderIndex + 1} · {q.topic} ·{" "}
+                {q.difficulty.toLowerCase()}
               </p>
               <span
                 className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
-                  q.answer ? "bg-blue-100 text-blue-800" : "bg-gray-100 text-gray-700"
+                  q.answer
+                    ? "bg-orange-100 text-orange-800"
+                    : "bg-stone-100 text-stone-700"
                 }`}
               >
                 {q.answer ? "Answered" : "Skipped"}
@@ -316,10 +342,10 @@ export default function ReportPage() {
 
             {q.answer ? (
               <>
-                <p className="mt-3 text-xs font-medium uppercase text-gray-500">
+                <p className="mt-3 text-xs font-medium uppercase text-stone-500">
                   Your answer (transcript)
                 </p>
-                <blockquote className="mt-1 border-l-4 border-gray-200 pl-3 text-sm text-gray-700">
+                <blockquote className="mt-1 border-l-4 border-stone-200 pl-3 text-sm text-stone-700">
                   {q.answer.transcript}
                 </blockquote>
 
@@ -339,7 +365,7 @@ export default function ReportPage() {
                     </div>
                   </div>
                 ) : (
-                  <p className="mt-4 rounded-lg bg-yellow-50 p-3 text-sm font-medium text-yellow-900">
+                  <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm font-medium text-amber-900">
                     Could not be evaluated reliably, so no score was given.
                   </p>
                 )}
@@ -352,7 +378,7 @@ export default function ReportPage() {
                 )}
               </>
             ) : (
-              <p className="mt-3 text-sm text-gray-500">
+              <p className="mt-3 text-sm text-stone-500">
                 You skipped this question.
               </p>
             )}
@@ -361,10 +387,7 @@ export default function ReportPage() {
       </div>
 
       <div className="mt-8">
-        <Link
-          href="/"
-          className="inline-block rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white"
-        >
+        <Link href="/" className={`${PRIMARY_BTN} inline-block`}>
           Start a new interview
         </Link>
       </div>
@@ -379,20 +402,12 @@ function ScoreBar({ label, value }) {
         <span>{label}</span>
         <span className="font-medium">{value}/10</span>
       </div>
-      <div className="mt-1 h-2 rounded-full bg-gray-200" aria-hidden="true">
+      <div className="mt-1 h-2 rounded-full bg-stone-200" aria-hidden="true">
         <div
-          className="h-2 rounded-full bg-blue-600"
+          className="h-2 rounded-full bg-orange-600"
           style={{ width: `${value * 10}%` }}
         />
       </div>
-    </div>
-  );
-}
-
-function Shell({ children }) {
-  return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
-      <main className="mx-auto max-w-2xl px-4 py-10">{children}</main>
     </div>
   );
 }

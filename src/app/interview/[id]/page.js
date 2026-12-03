@@ -9,13 +9,18 @@ import {
 } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import Shell from "@/components/Shell";
+import Spinner from "@/components/Spinner";
 
 const STATUS_STYLES = {
-  Ready: "bg-gray-100 text-gray-700",
-  Speaking: "bg-purple-100 text-purple-700",
-  Listening: "bg-green-100 text-green-700",
-  Processing: "bg-yellow-100 text-yellow-800",
+  Ready: "bg-stone-100 text-stone-700",
+  Speaking: "bg-orange-100 text-orange-800",
+  Listening: "bg-green-100 text-green-800",
+  Processing: "bg-amber-100 text-amber-800",
 };
+
+const PRIMARY_BTN =
+  "rounded-lg bg-orange-700 px-4 py-3 font-semibold text-white enabled:hover:bg-orange-800 disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-500";
 
 const MIC_BLOCKED =
   "Microphone access was blocked. Click the lock icon in the address bar, allow the microphone, then try again. You can also type your answer.";
@@ -398,7 +403,9 @@ export default function InterviewPage() {
   if (!session) {
     return (
       <Shell>
-        <p className="text-gray-500">Loading your interview...</p>
+        <div className="flex justify-center py-20">
+  <Spinner label="Loading your interview" size={32} />
+</div>
       </Shell>
     );
   }
@@ -406,19 +413,19 @@ export default function InterviewPage() {
   if (finished) {
     return (
       <Shell>
-        <div className="rounded-lg border border-gray-200 bg-white p-6 text-center">
+        <div className="rounded-lg border border-stone-200 bg-white p-6 text-center">
           <h1 className="text-2xl font-bold">Interview complete</h1>
-          <p className="mt-2 text-gray-600">
+          <p className="mt-2 text-stone-600">
             Your answers are saved. Open the report to see your feedback.
           </p>
           <Link
             href={`/report/${id}`}
-            className="mt-4 inline-block rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white"
+            className={`${PRIMARY_BTN} mt-4 inline-block`}
           >
             View report
           </Link>
           <div className="mt-3">
-            <Link href="/" className="text-sm text-gray-600 underline">
+            <Link href="/" className="text-sm text-stone-600 underline">
               Start a new interview
             </Link>
           </div>
@@ -430,24 +437,24 @@ export default function InterviewPage() {
   if (!started) {
     return (
       <Shell>
-        <div className="rounded-lg border border-gray-200 bg-white p-6">
+        <div className="rounded-lg border border-stone-200 bg-white p-6">
           <h1 className="text-2xl font-bold">
             {index === 0 ? "Ready to begin?" : "Welcome back"}
           </h1>
-          <p className="mt-2 text-gray-600">
+          <p className="mt-2 text-stone-600">
             Question {index + 1} of {session.questions.length}. Turn your
             speakers on. Your browser will ask for microphone access when you
             start answering.
           </p>
           {!voiceSupported && (
-            <p className="mt-3 rounded-lg bg-yellow-50 p-3 text-sm text-yellow-800">
+            <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
               Voice input works in Chrome or Edge. In this browser you can
               still type your answers.
             </p>
           )}
           <button
             onClick={() => setStarted(true)}
-            className="mt-4 w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white"
+            className={`${PRIMARY_BTN} mt-4 w-full`}
           >
             {index === 0 ? "Begin interview" : "Resume interview"}
           </button>
@@ -473,7 +480,7 @@ export default function InterviewPage() {
       )}
 
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-gray-600">
+        <p className="text-sm font-medium text-stone-600">
           Question {index + 1} of {total}
         </p>
         <span
@@ -485,35 +492,35 @@ export default function InterviewPage() {
       </div>
 
       <div
-        className="mt-2 h-2 w-full rounded-full bg-gray-200"
+        className="mt-2 h-2 w-full rounded-full bg-stone-200"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={index}
       >
         <div
-          className="h-2 rounded-full bg-blue-600"
+          className="h-2 rounded-full bg-orange-700"
           style={{ width: `${(index / total) * 100}%` }}
         />
       </div>
 
-      <section className="mt-6 rounded-lg border border-gray-200 bg-white p-5">
-        <p className="text-xs uppercase tracking-wide text-gray-500">
+      <section className="mt-6 rounded-lg border border-stone-200 bg-white p-5">
+        <p className="text-xs uppercase tracking-wide text-stone-500">
           {question.topic} · {question.difficulty.toLowerCase()}
         </p>
         <h1 className="mt-2 text-xl font-semibold">{question.text}</h1>
         <button
           onClick={() => speak(question.text)}
           disabled={isProcessing || isListening}
-          className="mt-3 text-sm font-medium text-blue-700 underline disabled:text-gray-400"
+          className="mt-3 text-sm font-medium text-orange-800 underline disabled:text-stone-400"
         >
           Repeat question
         </button>
       </section>
 
       {!ttsSupported && (
-        <div className="mt-4 rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-900">
-          Your browser cant read questions aloud. Please read the question on
+        <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          Your browser cannot read questions aloud. Please read the question on
           screen.
         </div>
       )}
@@ -521,7 +528,7 @@ export default function InterviewPage() {
       {notice && (
         <div
           role="alert"
-          className="mt-4 rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-900"
+          className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
         >
           {notice}
         </div>
@@ -531,7 +538,7 @@ export default function InterviewPage() {
         <label htmlFor="transcript" className="font-semibold">
           Your answer
         </label>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-stone-600">
           {voiceSupported
             ? "Speak and your words appear here. You can also type or fix the text before submitting."
             : "Type your answer here."}
@@ -545,11 +552,11 @@ export default function InterviewPage() {
             transcriptRef.current = e.target.value;
             setTranscript(e.target.value);
           }}
-          className="mt-2 w-full rounded-lg border border-gray-300 p-3"
+          className="mt-2 w-full rounded-lg border border-stone-300 bg-white p-3 focus:border-orange-700"
           placeholder="Your answer will appear here..."
         />
         {interim && (
-          <p className="mt-1 text-sm italic text-gray-500">{interim}</p>
+          <p className="mt-1 text-sm italic text-stone-500">{interim}</p>
         )}
       </section>
 
@@ -557,7 +564,7 @@ export default function InterviewPage() {
         <button
           onClick={handleRetryFinish}
           disabled={isProcessing}
-          className="mt-4 w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white disabled:bg-gray-300"
+          className={`${PRIMARY_BTN} mt-4 w-full`}
         >
           {isProcessing ? "Finishing..." : "Finish interview"}
         </button>
@@ -567,8 +574,10 @@ export default function InterviewPage() {
             <button
               onClick={isListening ? stopListening : startListening}
               disabled={isProcessing}
-              className={`rounded-lg px-4 py-3 font-semibold text-white disabled:bg-gray-300 ${
-                isListening ? "bg-red-600" : "bg-green-600"
+              className={`rounded-lg px-4 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-500 ${
+                isListening
+                  ? "bg-red-700 enabled:hover:bg-red-800"
+                  : "bg-green-700 enabled:hover:bg-green-800"
               }`}
             >
               {isListening
@@ -581,37 +590,29 @@ export default function InterviewPage() {
           <button
             onClick={handleSubmit}
             disabled={isProcessing || !transcript.trim()}
-            className="rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white disabled:bg-gray-300"
+            className={PRIMARY_BTN}
           >
             {isProcessing ? "Saving..." : "Submit answer"}
           </button>
           <button
             onClick={handleSkip}
             disabled={isProcessing}
-            className="rounded-lg border border-gray-300 bg-white px-4 py-3 font-semibold disabled:text-gray-400"
+            className="rounded-lg border border-stone-300 bg-white px-4 py-3 font-semibold enabled:hover:bg-stone-50 disabled:cursor-not-allowed disabled:text-stone-400"
           >
             Skip
           </button>
         </div>
       )}
 
-      <div className="mt-8 border-t pt-4">
+      <div className="mt-8 border-t border-stone-200 pt-4">
         <button
           onClick={handleEnd}
           disabled={isProcessing}
-          className="text-sm font-medium text-red-700 underline disabled:text-gray-400"
+          className="text-sm font-medium text-red-700 underline disabled:text-stone-400"
         >
           End interview
         </button>
       </div>
     </Shell>
-  );
-}
-
-function Shell({ children }) {
-  return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
-      <main className="mx-auto max-w-2xl px-4 py-10">{children}</main>
-    </div>
   );
 }
