@@ -409,8 +409,7 @@ export default function InterviewPage() {
         <div className="rounded-lg border border-gray-200 bg-white p-6 text-center">
           <h1 className="text-2xl font-bold">Interview complete</h1>
           <p className="mt-2 text-gray-600">
-            Your answers are saved. The feedback report comes in the next step
-            of the build.
+            Your answers are saved. Open the report to see your feedback.
           </p>
           <Link
             href={`/report/${id}`}
