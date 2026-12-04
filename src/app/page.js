@@ -67,7 +67,7 @@ export default function SetupPage() {
   }
 
   async function startInterview() {
-    if (starting || selected.length === 0) return; // blocks double clicks
+    if (starting || selected.length === 0) return; 
     setStarting(true);
     setError("");
 

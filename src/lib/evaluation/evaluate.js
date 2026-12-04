@@ -111,7 +111,7 @@ ${answer.transcript}
     clarityScore: Math.round(result.clarityScore),
     relevanceScore: Math.round(result.relevanceScore),
     communicationScore: Math.round(result.communicationScore),
-    overallScore: Math.round(average * 10), // 0 to 100
+    overallScore: Math.round(average * 10), 
     feedback: result.feedback,
   });
 }

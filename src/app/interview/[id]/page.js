@@ -142,7 +142,7 @@ export default function InterviewPage() {
 
   // ---------- Text to speech ----------
   const stopSpeaking = useCallback(() => {
-    speakTokenRef.current += 1; // old speech callbacks are now ignored
+    speakTokenRef.current += 1; 
     window.speechSynthesis?.cancel();
   }, []);
 
